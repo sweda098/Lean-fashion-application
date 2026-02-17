@@ -5,6 +5,7 @@ import { AuthModal } from "./components/AuthModal";
 import { DarkDesignFeed } from "./components/customer/DarkDesignFeed";
 import { CartPage } from "./components/customer/CartPage";
 import { MyOrdersPage } from "./components/customer/MyOrdersPage";
+import { PreBookingConfirmationModal } from "./components/customer/PreBookingConfirmationModal";
 import { DesignerDashboard } from "./components/designer/DesignerDashboard";
 import { AdminDashboard } from "./components/admin/AdminDashboard";
 import { Toast, useToast } from "./components/Toast";
@@ -32,6 +33,7 @@ export default function App() {
 
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [customerView, setCustomerView] = useState<CustomerView>("feed");
+  const [showConfirmationModal, setShowConfirmationModal] = useState(false);
   const { toasts, removeToast, success, info } = useToast();
 
   const designsWithImages = designs.map(getDesignWithImage);
@@ -72,8 +74,18 @@ export default function App() {
   };
 
   const handleConfirmPreOrder = () => {
-    if (!currentUser) return;
+    console.log("handleConfirmPreOrder called");
+    if (!currentUser) {
+      console.log("No current user");
+      return;
+    }
+    console.log("Confirming pre-orders for user:", currentUser.id);
     confirmPreOrders(currentUser.id);
+    setShowConfirmationModal(true);
+  };
+
+  const handleCloseConfirmationModal = () => {
+    setShowConfirmationModal(false);
     success(
       "Pre-orders confirmed! We'll notify you about status updates",
       4000,
@@ -284,6 +296,13 @@ export default function App() {
 
       {/* Toast Notifications */}
       <Toast toasts={toasts} onRemove={removeToast} />
+
+      {/* Pre-Booking Confirmation Modal */}
+      <PreBookingConfirmationModal
+        isOpen={showConfirmationModal}
+        onClose={handleCloseConfirmationModal}
+        orders={pendingPreOrders}
+      />
     </div>
   );
 }

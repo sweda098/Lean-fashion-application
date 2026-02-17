@@ -1,8 +1,8 @@
-import { Design, PreOrder } from '../../types';
-import { X, ShoppingBag } from 'lucide-react';
-import { StatusBadge } from '../StatusBadge';
-import { DemandProgress } from '../DemandProgress';
-import { motion } from 'framer-motion';
+import { Design, PreOrder } from "../../types";
+import { X, ShoppingBag } from "lucide-react";
+import { StatusBadge } from "../StatusBadge";
+import { DemandProgress } from "../DemandProgress";
+import { motion } from "framer-motion";
 
 interface CartPageProps {
   cartItems: { design: Design; order: PreOrder }[];
@@ -11,8 +11,16 @@ interface CartPageProps {
   onClose?: () => void;
 }
 
-export function CartPage({ cartItems, onRemoveFromCart, onConfirmPreOrder, onClose }: CartPageProps) {
-  const totalPrice = cartItems.reduce((sum, item) => sum + item.design.estimatedPrice, 0);
+export function CartPage({
+  cartItems,
+  onRemoveFromCart,
+  onConfirmPreOrder,
+  onClose,
+}: CartPageProps) {
+  const totalPrice = cartItems.reduce(
+    (sum, item) => sum + item.design.estimatedPrice,
+    0,
+  );
 
   return (
     <div className="min-h-screen bg-[#0A0A0A] py-12">
@@ -86,7 +94,9 @@ export function CartPage({ cartItems, onRemoveFromCart, onConfirmPreOrder, onClo
                             {design.fabric}
                           </p>
                           <div className="inline-block bg-[#D4FF00] px-3 py-1 text-[10px] text-black uppercase tracking-wider">
-                            {design.status === 'demand-building' ? 'Awaiting Demand' : 'Approved'}
+                            {design.status === "demand-building"
+                              ? "Awaiting Demand"
+                              : "Approved"}
                           </div>
                         </div>
                         <div className="flex items-start gap-6 ml-4">
@@ -105,10 +115,10 @@ export function CartPage({ cartItems, onRemoveFromCart, onConfirmPreOrder, onClo
                       </div>
 
                       {/* Demand Progress */}
-                      {design.status === 'demand-building' && (
+                      {design.status === "demand-building" && (
                         <div className="mt-4">
-                          <DemandProgress 
-                            current={design.currentPreOrders} 
+                          <DemandProgress
+                            current={design.currentPreOrders}
                             minimum={design.minimumDemand}
                             showPercentage={true}
                           />
@@ -129,7 +139,9 @@ export function CartPage({ cartItems, onRemoveFromCart, onConfirmPreOrder, onClo
             >
               <div className="border-b border-white/10 pb-6 mb-6">
                 <div className="flex justify-between items-center text-sm mb-3">
-                  <span className="text-white/60 uppercase tracking-wider">Items</span>
+                  <span className="text-white/60 uppercase tracking-wider">
+                    Items
+                  </span>
                   <span className="text-white">{cartItems.length}</span>
                 </div>
                 <div className="flex justify-between items-center">
@@ -144,18 +156,22 @@ export function CartPage({ cartItems, onRemoveFromCart, onConfirmPreOrder, onClo
 
               <div className="bg-[#2A2A2A] border border-white/10 p-4 mb-6">
                 <p className="text-white/80 text-sm leading-relaxed">
-                  ⚠️ <strong>Important:</strong> These are pre-bookings. Products will be manufactured only if minimum demand is met. You'll be notified about all status changes.
+                  ⚠️ <strong>Important:</strong> These are pre-bookings.
+                  Products will be manufactured only if minimum demand is met.
+                  You'll be notified about all status changes.
                 </p>
               </div>
 
-              <motion.button
-                onClick={onConfirmPreOrder}
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                className="w-full py-4 bg-[#D4FF00] text-black text-sm uppercase tracking-wider hover:bg-white transition-all duration-300"
+              <button
+                onClick={() => {
+                  console.log("Confirm button clicked");
+                  onConfirmPreOrder();
+                }}
+                disabled={cartItems.length === 0}
+                className="w-full py-4 bg-[#D4FF00] text-black text-sm uppercase tracking-wider hover:bg-white transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Confirm Pre-Bookings
-              </motion.button>
+              </button>
             </motion.div>
           </>
         )}
