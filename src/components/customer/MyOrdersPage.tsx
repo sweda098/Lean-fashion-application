@@ -3,16 +3,29 @@ import { StatusBadge } from '../StatusBadge';
 import { DemandProgress } from '../DemandProgress';
 import { Package, Clock } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { useState } from 'react';
+import { PaymentModal } from './PaymentModal';
 
 interface MyOrdersPageProps {
   orders: { design: Design; order: PreOrder }[];
+  onPayOrder?: (orderId: string) => void;
+  onBrowse?: () => void;
 }
 
-export function MyOrdersPage({ orders }: MyOrdersPageProps) {
+export function MyOrdersPage({ orders, onPayOrder, onBrowse }: MyOrdersPageProps) {
+  const [paymentOrder, setPaymentOrder] = useState<{ design: Design; order: PreOrder } | null>(null);
+
   const pendingOrders = orders.filter(o => o.order.status === 'pending');
   const confirmedOrders = orders.filter(o => o.order.status === 'confirmed');
   const approvedOrders = orders.filter(o => o.order.status === 'approved' || o.order.status === 'in-production');
   const droppedOrders = orders.filter(o => o.order.status === 'dropped');
+
+  const handlePaymentSuccess = (orderId: string) => {
+    if (onPayOrder) {
+      onPayOrder(orderId);
+    }
+    setPaymentOrder(null);
+  };
 
   return (
     <div className="min-h-screen bg-[#0A0A0A] py-12">
@@ -44,12 +57,12 @@ export function MyOrdersPage({ orders }: MyOrdersPageProps) {
             <p className="text-white/60 mb-8 text-sm uppercase tracking-wider">
               Start exploring designs and pre-book your favorites
             </p>
-            <a
-              href="#products"
+            <button
+              onClick={onBrowse}
               className="inline-block px-8 py-3 bg-[#D4FF00] text-black text-sm uppercase tracking-wider hover:bg-white transition-all duration-300"
             >
               Browse Collection
-            </a>
+            </button>
           </motion.div>
         ) : (
           <div className="space-y-12">
@@ -124,7 +137,11 @@ export function MyOrdersPage({ orders }: MyOrdersPageProps) {
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: index * 0.1 }}
                     >
-                      <OrderCard design={design} order={order} />
+                      <OrderCard 
+                        design={design} 
+                        order={order} 
+                        onPayClick={() => setPaymentOrder({ design, order })} 
+                      />
                     </motion.div>
                   ))}
                 </div>
@@ -158,11 +175,18 @@ export function MyOrdersPage({ orders }: MyOrdersPageProps) {
           </div>
         )}
       </div>
+
+      <PaymentModal
+        isOpen={paymentOrder !== null}
+        onClose={() => setPaymentOrder(null)}
+        onSuccess={handlePaymentSuccess}
+        orderInfo={paymentOrder}
+      />
     </div>
   );
 }
 
-function OrderCard({ design, order }: { design: Design; order: PreOrder }) {
+function OrderCard({ design, order, onPayClick }: { design: Design; order: PreOrder; onPayClick?: () => void }) {
   return (
     <div className="bg-[#1A1A1A] border-2 border-white/10 hover:border-[#D4FF00] transition-all duration-300 overflow-hidden">
       <div className="flex gap-4 p-6">
@@ -187,7 +211,7 @@ function OrderCard({ design, order }: { design: Design; order: PreOrder }) {
           <div className="grid grid-cols-2 gap-3 text-sm mb-4">
             <div>
               <p className="text-[10px] uppercase tracking-wider text-white/40 mb-1">Price</p>
-              <p className="text-white">¥{design.estimatedPrice.toLocaleString()}</p>
+              <p className="text-white">₹{design.estimatedPrice.toLocaleString()}</p>
             </div>
             <div>
               <p className="text-[10px] uppercase tracking-wider text-white/40 mb-1">Delivery</p>
@@ -218,17 +242,26 @@ function OrderCard({ design, order }: { design: Design; order: PreOrder }) {
           )}
 
           {order.status === 'approved' && (
-            <div className="bg-[#2A2A2A] border border-[#D4FF00]/30 p-3">
+            <div className="bg-[#2A2A2A] border border-[#D4FF00]/30 p-3 space-y-3">
               <p className="text-xs text-[#D4FF00] uppercase tracking-wider">
-                ✓ In production! Expected delivery in {design.estimatedDeliveryDays} days
+                ✓ Admin approved! Please complete payment.
               </p>
+              <button
+                onClick={onPayClick}
+                className="w-full py-2 bg-[#D4FF00] text-black text-xs uppercase tracking-wider font-bold hover:bg-white transition-colors"
+              >
+                Pay Now
+              </button>
             </div>
           )}
 
           {order.status === 'in-production' && (
-            <div className="bg-[#2A2A2A] border border-[#D4FF00]/30 p-3">
+            <div className="bg-[#2A2A2A] border border-[#D4FF00]/30 p-3 space-y-1">
               <p className="text-xs text-[#D4FF00] uppercase tracking-wider">
                 🚀 Manufacturing in progress...
+              </p>
+              <p className="text-xs text-[#D4FF00] uppercase tracking-wider">
+                Expected delivery in {design.estimatedDeliveryDays} days
               </p>
             </div>
           )}

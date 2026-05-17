@@ -285,6 +285,17 @@ export function useDesigns() {
     );
   };
 
+  const payForOrder = (orderId: string) => {
+    setPreOrders((prev) =>
+      prev.map((po) => {
+        if (po.id === orderId && po.status === "approved") {
+          return { ...po, status: "in-production" as const };
+        }
+        return po;
+      }),
+    );
+  };
+
   return {
     designs,
     preOrders,
@@ -303,5 +314,6 @@ export function useDesigns() {
     approveDesign,
     dropDesign,
     confirmPreOrders,
+    payForOrder,
   };
 }

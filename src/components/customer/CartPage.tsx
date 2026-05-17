@@ -54,12 +54,12 @@ export function CartPage({
             <p className="text-white/60 mb-8 text-sm uppercase tracking-wider">
               Start exploring the collection
             </p>
-            <a
-              href="#products"
+            <button
+              onClick={onClose}
               className="inline-block px-8 py-3 bg-[#D4FF00] text-black text-sm uppercase tracking-wider hover:bg-white transition-all duration-300"
             >
               Browse Collection
-            </a>
+            </button>
           </motion.div>
         ) : (
           <>
@@ -102,7 +102,7 @@ export function CartPage({
                         <div className="flex items-start gap-6 ml-4">
                           <div className="text-right">
                             <p className="text-2xl text-white">
-                              ¥{design.estimatedPrice.toLocaleString()}
+                              ₹{design.estimatedPrice.toLocaleString()}
                             </p>
                           </div>
                           <button
@@ -149,7 +149,7 @@ export function CartPage({
                     Total
                   </span>
                   <span className="text-3xl text-[#D4FF00]">
-                    ¥{totalPrice.toLocaleString()}
+                    ₹{totalPrice.toLocaleString()}
                   </span>
                 </div>
               </div>

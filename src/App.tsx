@@ -29,6 +29,7 @@ export default function App() {
     approveDesign,
     dropDesign,
     confirmPreOrders,
+    payForOrder,
   } = useDesigns();
 
   const [showAuthModal, setShowAuthModal] = useState(false);
@@ -257,11 +258,16 @@ export default function App() {
                   cartItems={pendingPreOrders}
                   onRemoveFromCart={handleRemoveFromCart}
                   onConfirmPreOrder={handleConfirmPreOrder}
+                  onClose={() => setCustomerView("feed")}
                 />
               )}
 
               {customerView === "orders" && (
-                <MyOrdersPage orders={customerPreOrders} />
+                <MyOrdersPage 
+                  orders={customerPreOrders} 
+                  onPayOrder={payForOrder}
+                  onBrowse={() => setCustomerView("feed")} 
+                />
               )}
             </>
           )}

@@ -113,7 +113,7 @@ export function DarkProductCard({
 
         {/* Price */}
         <div className="text-white text-base md:text-lg font-medium tracking-wide">
-          ¥{design.estimatedPrice.toLocaleString()}
+          ₹{design.estimatedPrice.toLocaleString()}
         </div>
       </div>
 

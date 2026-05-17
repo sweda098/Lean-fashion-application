@@ -20,7 +20,7 @@ export function AdminDashboard({
   const [activeTab, setActiveTab] = useState<'pending' | 'approved' | 'reports'>('pending');
 
   const pendingDesigns = designs.filter(d => 
-    d.status === 'demand-building' && d.currentPreOrders >= d.minimumDemand * 0.8
+    d.status === 'demand-building' && d.currentPreOrders > 0
   );
   
   const approvedDesigns = designs.filter(d => d.status === 'approved');
@@ -35,13 +35,13 @@ export function AdminDashboard({
     : 0;
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-[#0A0A0A]">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200">
+      <div className="bg-[#1A1A1A] border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 py-6">
           <div>
-            <h1 className="text-2xl mb-1">Admin Dashboard</h1>
-            <p className="text-gray-600">
+            <h1 className="text-2xl mb-1 text-white uppercase tracking-wider">Admin Dashboard</h1>
+            <p className="text-white/60 text-sm uppercase tracking-wider">
               Lean production control - Approve only validated demand
             </p>
           </div>
@@ -51,61 +51,61 @@ export function AdminDashboard({
       <div className="max-w-7xl mx-auto px-4 py-6">
         {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-          <div className="bg-white rounded-lg p-5 shadow-sm border border-gray-200">
+          <div className="bg-[#1A1A1A] rounded-lg p-5 border border-white/10">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-yellow-100 rounded-lg">
-                <Package className="w-6 h-6 text-yellow-600" />
+              <div className="p-3 bg-yellow-900/30 rounded-lg">
+                <Package className="w-6 h-6 text-yellow-500" />
               </div>
               <div>
-                <p className="text-sm text-gray-600">Pending Review</p>
-                <p className="text-2xl">{pendingDesigns.length}</p>
+                <p className="text-sm text-white/60 uppercase tracking-wider">Pending Review</p>
+                <p className="text-2xl text-white">{pendingDesigns.length}</p>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-lg p-5 shadow-sm border border-gray-200">
+          <div className="bg-[#1A1A1A] rounded-lg p-5 border border-white/10">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-green-100 rounded-lg">
-                <CheckCircle className="w-6 h-6 text-green-600" />
+              <div className="p-3 bg-[#D4FF00]/10 rounded-lg">
+                <CheckCircle className="w-6 h-6 text-[#D4FF00]" />
               </div>
               <div>
-                <p className="text-sm text-gray-600">In Production</p>
-                <p className="text-2xl">{approvedDesigns.length}</p>
+                <p className="text-sm text-white/60 uppercase tracking-wider">In Production</p>
+                <p className="text-2xl text-white">{approvedDesigns.length}</p>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-lg p-5 shadow-sm border border-gray-200">
+          <div className="bg-[#1A1A1A] rounded-lg p-5 border border-white/10">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-blue-100 rounded-lg">
-                <TrendingDown className="w-6 h-6 text-blue-600" />
+              <div className="p-3 bg-blue-900/30 rounded-lg">
+                <TrendingDown className="w-6 h-6 text-blue-400" />
               </div>
               <div>
-                <p className="text-sm text-gray-600">Waste Reduction</p>
-                <p className="text-2xl">{totalWasteReduction}%</p>
+                <p className="text-sm text-white/60 uppercase tracking-wider">Waste Reduction</p>
+                <p className="text-2xl text-white">{totalWasteReduction}%</p>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-lg p-5 shadow-sm border border-gray-200">
+          <div className="bg-[#1A1A1A] rounded-lg p-5 border border-white/10">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-purple-100 rounded-lg">
-                <BarChart3 className="w-6 h-6 text-purple-600" />
+              <div className="p-3 bg-purple-900/30 rounded-lg">
+                <BarChart3 className="w-6 h-6 text-purple-400" />
               </div>
               <div>
-                <p className="text-sm text-gray-600">Success Rate</p>
-                <p className="text-2xl">{demandSuccessRate}%</p>
+                <p className="text-sm text-white/60 uppercase tracking-wider">Success Rate</p>
+                <p className="text-2xl text-white">{demandSuccessRate}%</p>
               </div>
             </div>
           </div>
         </div>
 
         {/* Lean Principles Banner */}
-        <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-6">
-          <h3 className="text-sm mb-2 text-green-900">
+        <div className="bg-[#D4FF00]/10 border border-[#D4FF00]/30 rounded-lg p-4 mb-6">
+          <h3 className="text-sm mb-2 text-[#D4FF00] uppercase tracking-wider font-bold">
             Lean Manufacturing Principles
           </h3>
-          <ul className="text-sm text-green-800 space-y-1">
+          <ul className="text-sm text-white/80 space-y-2 uppercase tracking-wider">
             <li>• Only produce what has validated customer demand</li>
             <li>• Start with small-batch production, scale if demand increases</li>
             <li>• Continuous improvement based on customer feedback</li>
@@ -117,30 +117,30 @@ export function AdminDashboard({
         <div className="flex gap-2 mb-6">
           <button
             onClick={() => setActiveTab('pending')}
-            className={`px-4 py-2 rounded-lg transition-colors ${
+            className={`px-6 py-3 rounded-lg transition-all duration-300 text-sm uppercase tracking-wider ${
               activeTab === 'pending'
-                ? 'bg-blue-600 text-white'
-                : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+                ? 'bg-[#D4FF00] text-black font-bold'
+                : 'bg-[#1A1A1A] text-white/60 border border-white/10 hover:text-white hover:border-[#D4FF00]/50'
             }`}
           >
             Pending Approval ({pendingDesigns.length})
           </button>
           <button
             onClick={() => setActiveTab('approved')}
-            className={`px-4 py-2 rounded-lg transition-colors ${
+            className={`px-6 py-3 rounded-lg transition-all duration-300 text-sm uppercase tracking-wider ${
               activeTab === 'approved'
-                ? 'bg-blue-600 text-white'
-                : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+                ? 'bg-[#D4FF00] text-black font-bold'
+                : 'bg-[#1A1A1A] text-white/60 border border-white/10 hover:text-white hover:border-[#D4FF00]/50'
             }`}
           >
             In Production ({approvedDesigns.length})
           </button>
           <button
             onClick={() => setActiveTab('reports')}
-            className={`px-4 py-2 rounded-lg transition-colors ${
+            className={`px-6 py-3 rounded-lg transition-all duration-300 text-sm uppercase tracking-wider ${
               activeTab === 'reports'
-                ? 'bg-blue-600 text-white'
-                : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+                ? 'bg-[#D4FF00] text-black font-bold'
+                : 'bg-[#1A1A1A] text-white/60 border border-white/10 hover:text-white hover:border-[#D4FF00]/50'
             }`}
           >
             Reports & Analytics
@@ -151,10 +151,10 @@ export function AdminDashboard({
         {activeTab === 'pending' && (
           <div className="space-y-4">
             {pendingDesigns.length === 0 && (
-              <div className="bg-white rounded-lg border border-gray-200 p-8 text-center">
-                <p className="text-gray-500">No designs pending approval at this time</p>
-                <p className="text-sm text-gray-400 mt-1">
-                  Designs will appear here when they reach 80% of minimum demand
+              <div className="bg-[#1A1A1A] rounded-lg border border-white/10 p-8 text-center">
+                <p className="text-white/60 uppercase tracking-wider">No designs pending approval at this time</p>
+                <p className="text-xs text-white/40 mt-2 uppercase tracking-wider">
+                  Designs will appear here when they receive customer demand
                 </p>
               </div>
             )}
@@ -173,14 +173,14 @@ export function AdminDashboard({
         {activeTab === 'approved' && (
           <div className="space-y-4">
             {approvedDesigns.length === 0 && (
-              <div className="bg-white rounded-lg border border-gray-200 p-8 text-center">
-                <p className="text-gray-500">No designs in production yet</p>
+              <div className="bg-[#1A1A1A] rounded-lg border border-white/10 p-8 text-center">
+                <p className="text-white/60 uppercase tracking-wider">No designs in production yet</p>
               </div>
             )}
             {approvedDesigns.map(design => (
-              <div key={design.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-5">
+              <div key={design.id} className="bg-[#1A1A1A] rounded-lg border border-white/10 p-5 hover:border-[#D4FF00]/50 transition-colors">
                 <div className="flex gap-4">
-                  <div className="w-24 h-24 flex-shrink-0 bg-gray-200 rounded-lg overflow-hidden">
+                  <div className="w-24 h-32 flex-shrink-0 bg-[#2A2A2A] rounded-lg overflow-hidden">
                     <img
                       src={design.imageUrl}
                       alt={design.title}
@@ -190,31 +190,31 @@ export function AdminDashboard({
                   <div className="flex-1">
                     <div className="flex items-start justify-between mb-2">
                       <div>
-                        <h3 className="text-lg mb-1">{design.title}</h3>
-                        <p className="text-sm text-gray-600">by {design.designerName}</p>
+                        <h3 className="text-lg mb-1 text-white uppercase tracking-wider">{design.title}</h3>
+                        <p className="text-sm text-white/60 uppercase tracking-wider">by {design.designerName}</p>
                       </div>
-                      <div className="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm">
+                      <div className="bg-[#D4FF00]/10 text-[#D4FF00] px-3 py-1 rounded text-xs uppercase tracking-wider border border-[#D4FF00]/20">
                         In Production
                       </div>
                     </div>
-                    <div className="grid grid-cols-4 gap-4 text-sm">
+                    <div className="grid grid-cols-4 gap-4 text-sm mt-6">
                       <div>
-                        <p className="text-gray-500">Batch Size</p>
-                        <p className="text-gray-800">{design.currentPreOrders} units</p>
+                        <p className="text-white/40 uppercase tracking-wider text-xs mb-1">Batch Size</p>
+                        <p className="text-white font-mono">{design.currentPreOrders} units</p>
                       </div>
                       <div>
-                        <p className="text-gray-500">Unit Price</p>
-                        <p className="text-gray-800">${design.estimatedPrice}</p>
+                        <p className="text-white/40 uppercase tracking-wider text-xs mb-1">Unit Price</p>
+                        <p className="text-white font-mono">₹{design.estimatedPrice}</p>
                       </div>
                       <div>
-                        <p className="text-gray-500">Total Revenue</p>
-                        <p className="text-gray-800 text-green-600">
-                          ${(design.currentPreOrders * design.estimatedPrice).toLocaleString()}
+                        <p className="text-white/40 uppercase tracking-wider text-xs mb-1">Total Revenue</p>
+                        <p className="text-[#D4FF00] font-mono">
+                          ₹{(design.currentPreOrders * design.estimatedPrice).toLocaleString()}
                         </p>
                       </div>
                       <div>
-                        <p className="text-gray-500">Expected Completion</p>
-                        <p className="text-gray-800">{design.estimatedDeliveryDays} days</p>
+                        <p className="text-white/40 uppercase tracking-wider text-xs mb-1">Expected</p>
+                        <p className="text-white font-mono">{design.estimatedDeliveryDays} days</p>
                       </div>
                     </div>
                   </div>

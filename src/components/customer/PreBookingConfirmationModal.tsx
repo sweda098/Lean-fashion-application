@@ -93,7 +93,7 @@ export function PreBookingConfirmationModal({
                             Price
                           </p>
                           <p className="text-[#D4FF00] font-bold">
-                            ¥{design.estimatedPrice.toLocaleString()}
+                            ₹{design.estimatedPrice.toLocaleString()}
                           </p>
                         </div>
                         <div>
@@ -116,7 +116,7 @@ export function PreBookingConfirmationModal({
                   Total Amount
                 </span>
                 <span className="text-3xl text-[#D4FF00] font-bold">
-                  ¥{totalPrice.toLocaleString()}
+                  ₹{totalPrice.toLocaleString()}
                 </span>
               </div>
 
