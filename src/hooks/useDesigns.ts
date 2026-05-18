@@ -274,6 +274,12 @@ export function useDesigns() {
     );
   };
 
+  const deleteDesign = (designId: string) => {
+    setDesigns((prev) => prev.filter((d) => d.id !== designId));
+    setPreOrders((prev) => prev.filter((po) => po.designId !== designId));
+    setFeedback((prev) => prev.filter((f) => f.designId !== designId));
+  };
+
   const confirmPreOrders = (customerId: string) => {
     setPreOrders((prev) =>
       prev.map((po) => {
@@ -313,6 +319,7 @@ export function useDesigns() {
     updateDesign,
     approveDesign,
     dropDesign,
+    deleteDesign,
     confirmPreOrders,
     payForOrder,
   };

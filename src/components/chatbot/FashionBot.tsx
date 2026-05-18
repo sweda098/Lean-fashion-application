@@ -178,38 +178,15 @@ export function FashionBot({ variant = 'floating' }: FashionBotProps) {
     }
   };
 
-  return (
-    <>
-      {/* Trigger Button */}
-      {variant === 'floating' ? (
-        <motion.button
-          initial={{ scale: 0 }}
-          animate={{ scale: 1 }}
-          whileHover={{ scale: 1.1 }}
-          whileTap={{ scale: 0.9 }}
-          onClick={() => setIsOpen(true)}
-          className={`fixed bottom-6 right-6 z-40 w-14 h-14 bg-[#D4FF00] rounded-full flex items-center justify-center shadow-2xl border-2 border-black ${isOpen ? 'hidden' : ''}`}
-        >
-          <Bot className="w-7 h-7 text-black" />
-        </motion.button>
-      ) : (
-        <motion.button
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          onClick={() => setIsOpen(true)}
-          className="px-8 py-3 bg-[#D4FF00] text-black border border-[#D4FF00] text-sm uppercase tracking-wider hover:bg-white hover:border-white hover:text-black transition-all duration-300 flex items-center gap-2 font-medium"
-        >
-          <Bot className="w-4 h-4 text-black" />
-          [ AI Stylist ]
-        </motion.button>
-      )}
-
-      {/* Chat Window */}
+  const renderChatWindow = () => {
+    if (!mounted) return null;
+    return createPortal(
       <AnimatePresence>
-        {isOpen && mounted && createPortal(
+        {isOpen && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 pointer-events-none">
             {/* Backdrop */}
             <motion.div
+              key="backdrop"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -219,11 +196,13 @@ export function FashionBot({ variant = 'floating' }: FashionBotProps) {
 
             {/* Modal */}
             <motion.div
+              key="modal"
               initial={{ opacity: 0, scale: 0.9, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
               className="relative z-10 w-full max-w-[450px] h-[650px] max-h-[85vh] bg-[#1A1A1A] border border-white/10 rounded-2xl shadow-2xl flex flex-col overflow-hidden pointer-events-auto"
             >
+
             {/* Header */}
             <div className="bg-black border-b border-white/10 p-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -350,10 +329,41 @@ export function FashionBot({ variant = 'floating' }: FashionBotProps) {
               </form>
             </div>
           </motion.div>
-          </div>,
-          document.body
+          </div>
         )}
-      </AnimatePresence>
+      </AnimatePresence>,
+      document.body
+    );
+  };
+
+  return (
+    <>
+      {/* Trigger Button */}
+      {variant === 'floating' ? (
+        <motion.button
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.9 }}
+          onClick={() => setIsOpen(true)}
+          className={`fixed bottom-6 right-6 z-40 w-14 h-14 bg-[#D4FF00] rounded-full flex items-center justify-center shadow-2xl border-2 border-black ${isOpen ? 'hidden' : ''}`}
+        >
+          <Bot className="w-7 h-7 text-black" />
+        </motion.button>
+      ) : (
+        <motion.button
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          onClick={() => setIsOpen(true)}
+          className="px-8 py-3 bg-[#D4FF00] text-black border border-[#D4FF00] text-sm uppercase tracking-wider hover:bg-white hover:border-white hover:text-black transition-all duration-300 flex items-center gap-2 font-medium"
+        >
+          <Bot className="w-4 h-4 text-black" />
+          [ AI Stylist ]
+        </motion.button>
+      )}
+
+      {/* Chat Window Portal */}
+      {renderChatWindow()}
     </>
   );
 }

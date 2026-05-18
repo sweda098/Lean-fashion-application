@@ -9,6 +9,7 @@ interface DesignerDashboardProps {
   designs: Design[];
   onAddDesign: (design: Omit<Design, 'id' | 'createdAt' | 'currentLikes' | 'currentPreOrders' | 'status'>) => void;
   onUpdateDesign: (designId: string, updates: Partial<Design>) => void;
+  onDeleteDesign: (designId: string) => void;
 }
 
 export function DesignerDashboard({
@@ -16,6 +17,7 @@ export function DesignerDashboard({
   designs,
   onAddDesign,
   onUpdateDesign,
+  onDeleteDesign,
 }: DesignerDashboardProps) {
   const [showAddModal, setShowAddModal] = useState(false);
   const [filter, setFilter] = useState<'all' | 'demand-building' | 'approved' | 'dropped'>('all');
@@ -175,6 +177,7 @@ export function DesignerDashboard({
               key={design.id}
               design={design}
               onUpdate={(updates) => onUpdateDesign(design.id, updates)}
+              onDelete={() => onDeleteDesign(design.id)}
             />
           ))}
         </div>

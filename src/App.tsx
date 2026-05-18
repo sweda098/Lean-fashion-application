@@ -28,6 +28,7 @@ export default function App() {
     updateDesign,
     approveDesign,
     dropDesign,
+    deleteDesign,
     confirmPreOrders,
     payForOrder,
   } = useDesigns();
@@ -278,6 +279,7 @@ export default function App() {
               designs={designsWithImages}
               onAddDesign={addDesign}
               onUpdateDesign={updateDesign}
+              onDeleteDesign={deleteDesign}
             />
           )}
 

@@ -194,6 +194,22 @@ export function useDesigns() {
     updateDesign(designId, { status: "dropped" });
   };
 
+  const deleteDesign = async (designId: string) => {
+    setLoading(true);
+    try {
+      await fetch(`${API_BASE}/designs/${designId}`, {
+        method: "DELETE",
+      });
+      setDesigns((prev) => prev.filter((d) => d.id !== designId));
+      setPreOrders((prev) => prev.filter((po) => po.designId !== designId));
+      setFeedback((prev) => prev.filter((f) => f.designId !== designId));
+    } catch (error) {
+      console.error("Error deleting design:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const addFeedback = async (feedback: Omit<Feedback, "id" | "createdAt">) => {
     setLoading(true);
     try {
@@ -231,6 +247,7 @@ export function useDesigns() {
     updateDesign,
     approveDesign,
     dropDesign,
+    deleteDesign,
     addFeedback,
   };
 }

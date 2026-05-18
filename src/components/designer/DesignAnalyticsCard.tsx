@@ -10,16 +10,19 @@ import {
   Edit,
   ChevronDown,
   ChevronUp,
+  Trash2,
 } from "lucide-react";
 
 interface DesignAnalyticsCardProps {
   design: Design;
   onUpdate: (updates: Partial<Design>) => void;
+  onDelete: () => void;
 }
 
 export function DesignAnalyticsCard({
   design,
   onUpdate,
+  onDelete,
 }: DesignAnalyticsCardProps) {
   const { getDemandAnalytics, getDesignFeedback } = useDesigns();
   const [isExpanded, setIsExpanded] = useState(false);
@@ -82,21 +85,34 @@ export function DesignAnalyticsCard({
                   />
                 )}
               </div>
-              {design.status === "demand-building" && (
+              <div className="flex items-center gap-3 ml-2">
+                {design.status === "demand-building" && (
+                  <button
+                    onClick={() => {
+                      if (isEditing) {
+                        handleSaveEdit();
+                      } else {
+                        setIsEditing(true);
+                      }
+                    }}
+                    className="text-[#D4FF00] hover:text-white text-sm flex items-center gap-1 transition-colors"
+                  >
+                    <Edit className="w-4 h-4" />
+                    {isEditing ? "Save" : "Edit"}
+                  </button>
+                )}
                 <button
                   onClick={() => {
-                    if (isEditing) {
-                      handleSaveEdit();
-                    } else {
-                      setIsEditing(true);
+                    if (window.confirm("Are you sure you want to delete this design?")) {
+                      onDelete();
                     }
                   }}
-                  className="text-[#D4FF00] hover:text-white text-sm flex items-center gap-1 ml-2 transition-colors"
+                  className="text-red-500 hover:text-red-400 text-sm flex items-center gap-1 transition-colors"
                 >
-                  <Edit className="w-4 h-4" />
-                  {isEditing ? "Save" : "Edit"}
+                  <Trash2 className="w-4 h-4" />
+                  Delete
                 </button>
-              )}
+              </div>
             </div>
 
             {/* Stats Row */}
