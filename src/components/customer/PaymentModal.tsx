@@ -10,12 +10,12 @@ interface PaymentModalProps {
   orderInfo: { design: Design; order: PreOrder } | null;
 }
 
-type PaymentMethod = 'stripe' | 'qr' | 'cod';
+type PaymentMethod = 'razorpay' | 'qr' | 'cod';
 
 export function PaymentModal({ isOpen, onClose, onSuccess, orderInfo }: PaymentModalProps) {
   const [isProcessing, setIsProcessing] = useState(false);
-  const [method, setMethod] = useState<PaymentMethod>('stripe');
-  const [stripeStatus, setStripeStatus] = useState<'idle' | 'redirecting' | 'verifying'>('idle');
+  const [method, setMethod] = useState<PaymentMethod>('razorpay');
+  const [razorpayStatus, setRazorpayStatus] = useState<'idle' | 'initializing'>('idle');
   
   // Card state
   const [cardNumber, setCardNumber] = useState('');
@@ -30,30 +30,60 @@ export function PaymentModal({ isOpen, onClose, onSuccess, orderInfo }: PaymentM
 
   const { design, order } = orderInfo;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const loadRazorpayScript = () => {
+    return new Promise((resolve) => {
+      const script = document.createElement('script');
+      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      script.onload = () => resolve(true);
+      script.onerror = () => resolve(false);
+      document.body.appendChild(script);
+    });
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (method === 'stripe') {
-      setStripeStatus('redirecting');
+    if (method === 'razorpay') {
+      setRazorpayStatus('initializing');
       setIsProcessing(true);
       
-      // Simulate redirecting to Stripe Payment Link
-      setTimeout(() => {
-        // In a real app, you would use: window.location.href = "YOUR_STRIPE_LINK";
-        // Here we open a dummy link in a new tab so they don't lose their place
-        window.open('https://buy.stripe.com/test_5kQ00i52B8I0aIueULds400', '_blank');
-        
-        setStripeStatus('verifying');
-        
-        // Simulate Stripe Webhook verifying the payment in the background
-        setTimeout(() => {
+      const res = await loadRazorpayScript();
+      if (!res) {
+        alert('Razorpay SDK failed to load. Please check your connection.');
+        setIsProcessing(false);
+        setRazorpayStatus('idle');
+        return;
+      }
+
+      const options = {
+        key: 'rzp_test_SqgyrmMYGjYykg', // User's Test API Key
+        amount: design.estimatedPrice * 100, // amount in paise
+        currency: 'INR',
+        name: 'Lean Fashion Platform',
+        description: `Payment for ${design.title}`,
+        handler: function (response: any) {
           setIsProcessing(false);
-          setStripeStatus('idle');
+          setRazorpayStatus('idle');
           onSuccess(order.id);
-          setTransactionId('');
-          setMethod('stripe');
-        }, 5000);
-      }, 1500);
+        },
+        prefill: {
+          name: 'Demo Customer',
+          email: 'demo@blume.com',
+          contact: '9999999999'
+        },
+        theme: {
+          color: '#3399cc'
+        },
+        modal: {
+          ondismiss: function() {
+            setIsProcessing(false);
+            setRazorpayStatus('idle');
+          }
+        }
+      };
+
+      const paymentObject = new (window as any).Razorpay(options);
+      paymentObject.open();
       return;
     }
 
@@ -63,12 +93,12 @@ export function PaymentModal({ isOpen, onClose, onSuccess, orderInfo }: PaymentM
       setIsProcessing(false);
       onSuccess(order.id);
       setTransactionId('');
-      setMethod('stripe');
+      setMethod('razorpay');
     }, 2000);
   };
 
   const isFormValid = () => {
-    if (method === 'stripe') {
+    if (method === 'razorpay') {
       return true;
     }
     if (method === 'qr') {
@@ -134,13 +164,13 @@ export function PaymentModal({ isOpen, onClose, onSuccess, orderInfo }: PaymentM
             {/* Payment Method Selector */}
             <div className="flex border-b border-white/10">
               <button
-                onClick={() => setMethod('stripe')}
+                onClick={() => setMethod('razorpay')}
                 className={`flex-1 py-3 text-xs uppercase tracking-wider font-bold flex flex-col items-center gap-2 transition-colors ${
-                  method === 'stripe' ? 'bg-[#635BFF] text-white' : 'text-white/60 hover:bg-white/5 hover:text-white'
+                  method === 'razorpay' ? 'bg-[#3399cc] text-white' : 'text-white/60 hover:bg-white/5 hover:text-white'
                 }`}
               >
                 <CreditCard className="w-5 h-5" />
-                Stripe
+                Razorpay
               </button>
               <button
                 onClick={() => setMethod('qr')}
@@ -165,36 +195,26 @@ export function PaymentModal({ isOpen, onClose, onSuccess, orderInfo }: PaymentM
             {/* Payment Form */}
             <form onSubmit={handleSubmit} className="p-6">
               
-              {/* STRIPE INTEGRATION */}
-              {method === 'stripe' && (
+              {/* RAZORPAY INTEGRATION */}
+              {method === 'razorpay' && (
                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6 text-center py-4">
-                  <div className="w-16 h-16 bg-[#635BFF]/10 rounded-full flex items-center justify-center mx-auto mb-4 border border-[#635BFF]/30">
-                    <CreditCard className="w-8 h-8 text-[#635BFF]" />
+                  <div className="w-16 h-16 bg-[#3399cc]/10 rounded-full flex items-center justify-center mx-auto mb-4 border border-[#3399cc]/30">
+                    <CreditCard className="w-8 h-8 text-[#3399cc]" />
                   </div>
                   
-                  {stripeStatus === 'idle' && (
+                  {razorpayStatus === 'idle' && (
                     <>
-                      <h3 className="text-lg text-white uppercase tracking-wide mb-2">Pay Securely with Stripe</h3>
+                      <h3 className="text-lg text-white uppercase tracking-wide mb-2">Pay with Razorpay</h3>
                       <p className="text-sm text-white/60 uppercase tracking-wider max-w-xs mx-auto">
-                        You will be securely redirected to Stripe checkout to complete your payment.
+                        You will be securely redirected to Razorpay checkout to complete your payment via UPI, Cards, or Netbanking.
                       </p>
                     </>
                   )}
 
-                  {stripeStatus === 'redirecting' && (
+                  {razorpayStatus === 'initializing' && (
                     <div className="flex flex-col items-center gap-3">
-                      <Loader2 className="w-6 h-6 text-[#635BFF] animate-spin" />
-                      <p className="text-sm text-[#635BFF] uppercase tracking-wider">Connecting to Stripe...</p>
-                    </div>
-                  )}
-
-                  {stripeStatus === 'verifying' && (
-                    <div className="flex flex-col items-center gap-3">
-                      <Loader2 className="w-6 h-6 text-[#D4FF00] animate-spin" />
-                      <p className="text-sm text-[#D4FF00] uppercase tracking-wider">Awaiting Payment Confirmation...</p>
-                      <p className="text-xs text-white/40 uppercase tracking-wider mt-2">
-                        Complete the payment in the new tab. This window will automatically detect success.
-                      </p>
+                      <Loader2 className="w-6 h-6 text-[#3399cc] animate-spin" />
+                      <p className="text-sm text-[#3399cc] uppercase tracking-wider">Loading Razorpay...</p>
                     </div>
                   )}
                 </motion.div>
@@ -260,26 +280,21 @@ export function PaymentModal({ isOpen, onClose, onSuccess, orderInfo }: PaymentM
                 type="submit"
                 disabled={isProcessing || !isFormValid()}
                 className={`w-full mt-6 py-4 uppercase tracking-wider font-bold transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 ${
-                  method === 'stripe' ? 'bg-[#635BFF] text-white hover:bg-[#5851E5]' : 'bg-[#D4FF00] text-black hover:bg-white'
+                  method === 'razorpay' ? 'bg-[#3399cc] text-white hover:bg-[#287aa3]' : 'bg-[#D4FF00] text-black hover:bg-white'
                 }`}
               >
-                {stripeStatus === 'redirecting' ? (
+                {razorpayStatus === 'initializing' ? (
                   <>
                     <Loader2 className="w-5 h-5 animate-spin" />
-                    Connecting...
-                  </>
-                ) : stripeStatus === 'verifying' ? (
-                  <>
-                    <Loader2 className="w-5 h-5 animate-spin" />
-                    Verifying...
+                    Initializing...
                   </>
                 ) : isProcessing ? (
                   <>
                     <Loader2 className="w-5 h-5 animate-spin" />
                     Processing...
                   </>
-                ) : method === 'stripe' ? (
-                  `Pay ₹${design.estimatedPrice.toLocaleString()} with Stripe`
+                ) : method === 'razorpay' ? (
+                  `Pay ₹${design.estimatedPrice.toLocaleString()} via Razorpay`
                 ) : method === 'cod' ? (
                   'Confirm Order'
                 ) : method === 'qr' ? (

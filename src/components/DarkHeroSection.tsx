@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { X, Factory, Users, TrendingUp } from "lucide-react";
+import { FashionBot } from "./chatbot/FashionBot";
 
 export function DarkHeroSection() {
   const [showLearnMore, setShowLearnMore] = useState(false);
@@ -73,7 +74,7 @@ export function DarkHeroSection() {
                 clothing can and should be.
               </p>
             </div>
-            <div className="text-right">
+            <div className="flex items-center justify-end gap-4">
               <motion.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
@@ -82,6 +83,7 @@ export function DarkHeroSection() {
               >
                 [ Learn More ]
               </motion.button>
+              <FashionBot variant="inline" />
             </div>
           </div>
 </motion.div>

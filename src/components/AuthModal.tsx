@@ -16,12 +16,14 @@ export function AuthModal({ isOpen, onClose, onLogin, onSignup }: AuthModalProps
   const [name, setName] = useState('');
   const [role, setRole] = useState<UserRole>('customer');
   const [error, setError] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
 
   if (!isOpen) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setSuccessMsg('');
 
     if (mode === 'login') {
       const success = onLogin(email, password);
@@ -29,18 +31,19 @@ export function AuthModal({ isOpen, onClose, onLogin, onSignup }: AuthModalProps
         onClose();
         setEmail('');
         setPassword('');
+        setSuccessMsg('');
       } else {
-        setError('Invalid credentials. Try: sarah@example.com, alex@example.com, or admin@example.com (any password)');
+        setError('Invalid credentials. Please check your email and password.');
       }
     } else {
       const success = onSignup(name, email, password, role);
       if (success) {
-        onClose();
-        setEmail('');
+        setMode('login');
         setPassword('');
         setName('');
+        setSuccessMsg('Signup successful! Please login.');
       } else {
-        setError('Signup failed. Please try again.');
+        setError('Signup failed. Email may already be in use.');
       }
     }
   };
@@ -49,7 +52,11 @@ export function AuthModal({ isOpen, onClose, onLogin, onSignup }: AuthModalProps
     <div className="fixed inset-0 bg-black flex items-center justify-center z-50 p-4">
       <div className="bg-gray-900/95 border border-white/10 rounded-xl max-w-md w-full p-6 relative shadow-2xl">
         <button
-          onClick={onClose}
+          onClick={() => {
+            onClose();
+            setError('');
+            setSuccessMsg('');
+          }}
           className="absolute top-4 right-4 text-white/60 hover:text-white transition-colors"
         >
           <X className="w-5 h-5" />
@@ -116,6 +123,12 @@ export function AuthModal({ isOpen, onClose, onLogin, onSignup }: AuthModalProps
             </div>
           )}
 
+          {successMsg && (
+            <div className="bg-green-500/10 border border-green-500/20 text-green-400 px-3 py-2 rounded text-sm">
+              {successMsg}
+            </div>
+          )}
+
           <button
             type="submit"
             className="w-full bg-[#D4FF00] text-black py-2 rounded-lg hover:bg-white transition-colors"
@@ -129,6 +142,7 @@ export function AuthModal({ isOpen, onClose, onLogin, onSignup }: AuthModalProps
             onClick={() => {
               setMode(mode === 'login' ? 'signup' : 'login');
               setError('');
+              setSuccessMsg('');
             }}
             className="text-blue-600 hover:underline"
           >
@@ -136,15 +150,6 @@ export function AuthModal({ isOpen, onClose, onLogin, onSignup }: AuthModalProps
           </button>
         </div>
 
-        {mode === 'login' && (
-          <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded text-xs text-gray-700">
-            <p className="mb-1">Demo accounts:</p>
-            <p>• sarah@example.com (Customer)</p>
-            <p>• alex@example.com (Designer)</p>
-            <p>• admin@example.com (Admin)</p>
-            <p className="mt-1 text-gray-500">Use any password</p>
-          </div>
-        )}
       </div>
     </div>
   );

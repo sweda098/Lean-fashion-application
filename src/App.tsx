@@ -309,6 +309,7 @@ export default function App() {
         onClose={handleCloseConfirmationModal}
         orders={pendingPreOrders}
       />
+
     </div>
   );
 }
