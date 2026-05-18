@@ -116,11 +116,17 @@ export function DesignAnalyticsCard({
             </div>
 
             {/* Stats Row */}
-            <div className="grid grid-cols-4 gap-4 mb-3">
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-3">
               <div>
                 <p className="text-xs text-white/40">Category</p>
                 <p className="text-sm text-white capitalize">
                   {design.category}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-white/40">Gender</p>
+                <p className="text-sm text-white capitalize">
+                  {design.gender || 'unisex'}
                 </p>
               </div>
               <div>

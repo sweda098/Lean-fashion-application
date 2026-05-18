@@ -13,6 +13,8 @@ const IMAGE_MAP: Record<string, string> = {
     "https://images.unsplash.com/photo-1755214832310-074c4cc45372?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHx3b29sJTIwY29hdCUyMGZhc2hpb258ZW58MXx8fHwxNzY3NjcwNjY4fDA&ixlib=rb-4.1.0&q=80&w=1080",
   "denim-jacket":
     "https://images.unsplash.com/photo-1537465978529-d23b17165b3b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxkZW5pbSUyMGphY2tldHxlbnwxfHx8fDE3Njc1OTUyMzR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+  "kids-dungarees":
+    "https://images.unsplash.com/photo-1519457431-44ccd64a579b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080",
 };
 
 export function useDesigns() {
@@ -68,23 +70,39 @@ export function useDesigns() {
   });
 
   useEffect(() => {
-    localStorage.setItem("designs", JSON.stringify(designs));
+    try {
+      localStorage.setItem("designs", JSON.stringify(designs));
+    } catch (e) {
+      console.warn("Storage quota exceeded, could not save designs:", e);
+    }
   }, [designs]);
 
   useEffect(() => {
-    localStorage.setItem("preOrders", JSON.stringify(preOrders));
+    try {
+      localStorage.setItem("preOrders", JSON.stringify(preOrders));
+    } catch (e) {
+      console.warn("Storage quota exceeded, could not save preOrders:", e);
+    }
   }, [preOrders]);
 
   useEffect(() => {
-    localStorage.setItem("feedback", JSON.stringify(feedback));
+    try {
+      localStorage.setItem("feedback", JSON.stringify(feedback));
+    } catch (e) {
+      console.warn("Storage quota exceeded, could not save feedback:", e);
+    }
   }, [feedback]);
 
   useEffect(() => {
-    const likesObj: Record<string, string[]> = {};
-    Object.keys(likes).forEach((key) => {
-      likesObj[key] = Array.from(likes[key]);
-    });
-    localStorage.setItem("likes", JSON.stringify(likesObj));
+    try {
+      const likesObj: Record<string, string[]> = {};
+      Object.keys(likes).forEach((key) => {
+        likesObj[key] = Array.from(likes[key]);
+      });
+      localStorage.setItem("likes", JSON.stringify(likesObj));
+    } catch (e) {
+      console.warn("Storage quota exceeded, could not save likes:", e);
+    }
   }, [likes]);
 
   const getDesignById = (id: string): Design | undefined => {

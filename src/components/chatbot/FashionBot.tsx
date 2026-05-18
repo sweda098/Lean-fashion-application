@@ -183,7 +183,7 @@ export function FashionBot({ variant = 'floating' }: FashionBotProps) {
     return createPortal(
       <AnimatePresence>
         {isOpen && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 pointer-events-none">
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
             {/* Backdrop */}
             <motion.div
               key="backdrop"
@@ -191,7 +191,7 @@ export function FashionBot({ variant = 'floating' }: FashionBotProps) {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsOpen(false)}
-              className="absolute inset-0 bg-black/60 backdrop-blur-sm pointer-events-auto"
+              className="absolute inset-0 bg-black/60 backdrop-blur-sm"
             />
 
             {/* Modal */}
@@ -200,7 +200,8 @@ export function FashionBot({ variant = 'floating' }: FashionBotProps) {
               initial={{ opacity: 0, scale: 0.9, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              className="relative z-10 w-full max-w-[450px] h-[650px] max-h-[85vh] bg-[#1A1A1A] border border-white/10 rounded-2xl shadow-2xl flex flex-col overflow-hidden pointer-events-auto"
+              onClick={(e) => e.stopPropagation()}
+              className="relative z-10 w-full max-w-[450px] h-[650px] max-h-[85vh] bg-[#1A1A1A] border border-white/10 rounded-2xl shadow-2xl flex flex-col overflow-hidden"
             >
 
             {/* Header */}

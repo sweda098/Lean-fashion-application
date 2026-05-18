@@ -32,8 +32,29 @@ export function DarkDesignFeed({
   onNavigateToCart,
 }: DarkDesignFeedProps) {
   const [selectedDesign, setSelectedDesign] = useState<Design | null>(null);
+  const [selectedGender, setSelectedGender] = useState<'all' | 'men' | 'women' | 'kids'>('all');
+  const [selectedCategory, setSelectedCategory] = useState<'all' | 'regular' | 'niche' | 'experimental'>('all');
+  const [sortBy, setSortBy] = useState<'none' | 'price-asc' | 'price-desc' | 'demand-desc'>('none');
 
   const activeDesigns = designs.filter(d => d.status !== 'dropped');
+
+  // Filter & Sort designs dynamically
+  const filteredDesigns = activeDesigns
+    .filter(design => {
+      const matchesGender = selectedGender === 'all'
+        ? true
+        : design.gender === selectedGender || design.gender === 'unisex' || !design.gender;
+      const matchesCategory = selectedCategory === 'all'
+        ? true
+        : design.category === selectedCategory;
+      return matchesGender && matchesCategory;
+    })
+    .sort((a, b) => {
+      if (sortBy === 'price-asc') return a.estimatedPrice - b.estimatedPrice;
+      if (sortBy === 'price-desc') return b.estimatedPrice - a.estimatedPrice;
+      if (sortBy === 'demand-desc') return b.currentPreOrders - a.currentPreOrders;
+      return 0;
+    });
 
   return (
     <div className="min-h-screen bg-[#0A0A0A]">
@@ -43,17 +64,83 @@ export function DarkDesignFeed({
       {/* Available Now Section */}
       <DarkAvailableNowSection />
 
+      {/* Categories & Filter Bar */}
+      <div className="bg-[#0A0A0A] border-y border-white/10 sticky top-[72px] z-30" id="products">
+        <div className="max-w-[1600px] mx-auto px-4 md:px-8 py-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          
+          {/* Gender Navigation Tabs */}
+          <div className="flex items-center gap-6 overflow-x-auto pb-2 md:pb-0 scrollbar-none">
+            {(['all', 'men', 'women', 'kids'] as const).map((gender) => (
+              <button
+                key={gender}
+                onClick={() => setSelectedGender(gender)}
+                className={`text-sm uppercase tracking-[0.2em] font-bold transition-all duration-300 relative py-2 shrink-0 ${
+                  selectedGender === gender
+                    ? 'text-[#D4FF00]'
+                    : 'text-white/40 hover:text-white'
+                }`}
+              >
+                {gender}
+                {selectedGender === gender && (
+                  <motion.div
+                    layoutId="activeGenderBorder"
+                    className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#D4FF00]"
+                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                  />
+                )}
+              </button>
+            ))}
+          </div>
+
+          {/* Filters & Sorting Panel */}
+          <div className="flex flex-wrap items-center gap-4">
+            {/* Category Filter dropdown */}
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] uppercase tracking-wider text-white/40">Category:</span>
+              <select
+                value={selectedCategory}
+                onChange={(e) => setSelectedCategory(e.target.value as any)}
+                className="bg-[#1A1A1A] text-white text-xs uppercase tracking-wider px-3 py-2 border border-white/10 rounded-none focus:outline-none focus:border-[#D4FF00] cursor-pointer"
+              >
+                <option value="all">All Styles</option>
+                <option value="regular">Regular</option>
+                <option value="niche">Niche</option>
+                <option value="experimental">Experimental</option>
+              </select>
+            </div>
+
+            {/* Sort Dropdown */}
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] uppercase tracking-wider text-white/40">Sort By:</span>
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as any)}
+                className="bg-[#1A1A1A] text-white text-xs uppercase tracking-wider px-3 py-2 border border-white/10 rounded-none focus:outline-none focus:border-[#D4FF00] cursor-pointer"
+              >
+                <option value="none">Default</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+                <option value="demand-desc">High Demand</option>
+              </select>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
       {/* Product Grid Section */}
-      <div className="bg-[#0A0A0A] py-20" id="products">
+      <div className="bg-[#0A0A0A] py-12">
         <div className="max-w-[1600px] mx-auto px-4 md:px-8">
-          {/* Horizontal Scrollable Grid for Mobile, Regular Grid for Desktop */}
-          <div className="overflow-x-auto pb-6 -mx-4 px-4 md:overflow-visible md:mx-0 md:px-0">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 min-w-max md:min-w-0 stagger-children">
-              {activeDesigns.slice(0, 8).map((design, index) => (
+          {filteredDesigns.length === 0 ? (
+            <div className="text-center py-20 border border-dashed border-white/10">
+              <p className="text-white/40 text-sm uppercase tracking-widest">[ No Products Found Matching Selection ]</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 stagger-children">
+              {filteredDesigns.map((design, index) => (
                 <div 
                   key={design.id} 
-                  className="w-[280px] md:w-auto"
-                  style={{ animationDelay: `${index * 0.1}s` }}
+                  style={{ animationDelay: `${index * 0.05}s` }}
                 >
                   <DarkProductCard
                     design={design}
@@ -67,67 +154,12 @@ export function DarkDesignFeed({
                 </div>
               ))}
             </div>
-          </div>
-
-          {/* View All Button */}
-          {activeDesigns.length > 8 && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="text-center mt-16"
-            >
-              <motion.button
-                whileHover={{ scale: 1.05, backgroundColor: '#D4FF00', color: '#000000' }}
-                whileTap={{ scale: 0.95 }}
-                className="px-12 py-4 border-2 border-white text-white text-sm uppercase tracking-widest hover:border-[#D4FF00] transition-all duration-300"
-              >
-                [ View All Products ]
-              </motion.button>
-            </motion.div>
           )}
         </div>
       </div>
 
       {/* Brand Motto Section */}
       <DarkBrandMotto />
-
-      {/* Additional Product Grid (if needed) */}
-      {activeDesigns.length > 8 && (
-        <div className="bg-[#0A0A0A] py-20 border-t border-white/10">
-          <div className="max-w-[1600px] mx-auto px-4 md:px-8">
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="mb-12"
-            >
-              <h2 className="text-3xl md:text-4xl font-bold text-white uppercase tracking-tight mb-2">
-                MORE FROM THE COLLECTION
-              </h2>
-              <p className="text-white/60 text-sm uppercase tracking-wider">
-                Extended Range / Limited Stock
-              </p>
-            </motion.div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 stagger-children">
-              {activeDesigns.slice(8).map((design, index) => (
-                <div key={design.id} style={{ animationDelay: `${index * 0.1}s` }}>
-                  <DarkProductCard
-                    design={design}
-                    onLike={() => onLike(design.id)}
-                    onAddToCart={() => onAddToCart(design.id)}
-                    onViewDetails={() => setSelectedDesign(design)}
-                    hasLiked={hasLiked(design.id)}
-                    hasPreOrdered={hasPreOrdered(design.id)}
-                    showActions={!!user}
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Floating Cart Button */}
       {user && cartCount > 0 && (

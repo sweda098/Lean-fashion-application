@@ -15,6 +15,7 @@ export interface Design {
   description: string;
   imageUrl: string;
   category: DesignCategory;
+  gender?: "men" | "women" | "kids" | "unisex";
   fabric: string;
   estimatedPrice: number;
   estimatedDeliveryDays: number;

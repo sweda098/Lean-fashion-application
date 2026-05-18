@@ -14,6 +14,7 @@ export function AddDesignModal({ isOpen, onClose, onAdd }: AddDesignModalProps) 
     description: '',
     imageUrl: '',
     category: 'regular' as DesignCategory,
+    gender: 'unisex' as 'men' | 'women' | 'kids' | 'unisex',
     fabric: '',
     estimatedPrice: 0,
     estimatedDeliveryDays: 21,
@@ -24,8 +25,37 @@ export function AddDesignModal({ isOpen, onClose, onAdd }: AddDesignModalProps) 
     const file = e.target.files?.[0];
     if (file) {
       const reader = new FileReader();
-      reader.onload = (e) => {
-        setFormData({ ...formData, imageUrl: e.target?.result as string });
+      reader.onload = (event) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const MAX_WIDTH = 600;
+          const MAX_HEIGHT = 600;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > height) {
+            if (width > MAX_WIDTH) {
+              height *= MAX_WIDTH / width;
+              width = MAX_WIDTH;
+            }
+          } else {
+            if (height > MAX_HEIGHT) {
+              width *= MAX_HEIGHT / height;
+              height = MAX_HEIGHT;
+            }
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            ctx.drawImage(img, 0, 0, width, height);
+            const compressedBase64 = canvas.toDataURL('image/jpeg', 0.7);
+            setFormData(prev => ({ ...prev, imageUrl: compressedBase64 }));
+          }
+        };
+        img.src = event.target?.result as string;
       };
       reader.readAsDataURL(file);
     }
@@ -63,6 +93,7 @@ export function AddDesignModal({ isOpen, onClose, onAdd }: AddDesignModalProps) 
       description: '',
       imageUrl: '',
       category: 'regular',
+      gender: 'unisex',
       fabric: '',
       estimatedPrice: 0,
       estimatedDeliveryDays: 21,
@@ -125,7 +156,7 @@ export function AddDesignModal({ isOpen, onClose, onAdd }: AddDesignModalProps) 
             )}
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <label className="block text-sm mb-1 text-white/80">Category *</label>
               <select
@@ -136,6 +167,20 @@ export function AddDesignModal({ isOpen, onClose, onAdd }: AddDesignModalProps) 
                 <option value="regular">Regular (Min: 50 orders)</option>
                 <option value="niche">Niche Collection (Min: 20 orders)</option>
                 <option value="experimental">Experimental (Min: 30 orders)</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm mb-1 text-white/80">Gender Category *</label>
+              <select
+                value={formData.gender}
+                onChange={(e) => setFormData({ ...formData, gender: e.target.value as any })}
+                className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#D4FF00] text-white"
+              >
+                <option value="unisex">Unisex</option>
+                <option value="men">Men</option>
+                <option value="women">Women</option>
+                <option value="kids">Kids</option>
               </select>
             </div>
 
